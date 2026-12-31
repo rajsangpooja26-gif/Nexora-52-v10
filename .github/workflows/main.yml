@@ -11,123 +11,189 @@ import android.widget.*
 
 class MainActivity : Activity() {
 
-    private val bg = Color.rgb(12, 18, 35)
-    private val card = Color.rgb(25, 35, 59)
+    private val bg = Color.rgb(10, 16, 32)
+    private val panel = Color.rgb(25, 36, 60)
     private val blue = Color.rgb(65, 125, 255)
+
+    private var playerName = "Player"
+    private var coins = 0
+    private var tokens = 0
+    private var level = 1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        showLogin()
+        showHome()
     }
 
-    private fun showLogin() {
-        val layout = LinearLayout(this).apply {
+    private fun makeLayout(): LinearLayout {
+        return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(25, 30, 25, 30)
+            setPadding(22, 35, 22, 22)
+            gravity = Gravity.CENTER_HORIZONTAL
             setBackgroundColor(bg)
         }
+    }
 
-        val title = TextView(this).apply {
-            text = "NEXORA 52"
-            textSize = 30f
-            gravity = Gravity.CENTER
+    private fun addText(
+        layout: LinearLayout,
+        value: String,
+        size: Float
+    ) {
+        val text = TextView(this).apply {
+            this.text = value
+            textSize = size
             setTextColor(Color.WHITE)
-            typeface = Typeface.DEFAULT_BOLD
-        }
-        layout.addView(title)
-
-        val subtitle = TextView(this).apply {
-            text = "VERSION 10.0"
-            textSize = 14f
             gravity = Gravity.CENTER
-            setTextColor(Color.LTGRAY)
+            setPadding(8, 12, 8, 12)
         }
-        layout.addView(subtitle)
+        layout.addView(text)
+    }
 
-        val name = EditText(this).apply {
-            hint = "Enter Player Name"
-            setSingleLine(true)
+    private fun addButton(
+        layout: LinearLayout,
+        value: String,
+        action: () -> Unit
+    ) {
+        val button = Button(this).apply {
+            text = value
+            isAllCaps = false
             setTextColor(Color.WHITE)
-            setHintTextColor(Color.LTGRAY)
-            setPadding(15, 12, 15, 12)
-            setBackgroundColor(card)
+            setBackgroundColor(blue)
+            setOnClickListener { action() }
         }
 
         val params = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
         )
-        params.topMargin = 35
-        layout.addView(name, params)
+        params.setMargins(0, 7, 0, 7)
+        layout.addView(button, params)
+    }
 
-        val button = Button(this).apply {
-            text = "CREATE PLAYER"
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            setBackgroundColor(blue)
+    private fun showHome() {
+        val layout = makeLayout()
+
+        addText(layout, "NEXORA 52", 30f)
+        addText(layout, "VERSION 10.0 • GAME HUB", 14f)
+        addText(layout, "Welcome, $playerName!", 22f)
+
+        addText(
+            layout,
+            "LEVEL: $level\nCOINS: $coins\nTOKENS: $tokens",
+            18f
+        )
+
+        addButton(layout, "PLAYER PROFILE") {
+            showProfile()
         }
 
-        layout.addView(button, params)
+        addButton(layout, "GAME LOBBY") {
+            showLobby()
+        }
 
-        button.setOnClickListener {
-            val playerName = name.text.toString().trim()
+        addButton(layout, "COINS & TOKENS") {
+            showWallet()
+        }
 
-            if (playerName.length < 3) {
-                name.error = "Enter at least 3 characters"
-            } else {
-                showProfile(playerName)
-            }
+        addButton(layout, "SETTINGS") {
+            showSettings()
         }
 
         setContentView(layout)
     }
 
-    private fun showProfile(playerName: String) {
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(25, 30, 25, 30)
-            setBackgroundColor(bg)
+    private fun showProfile() {
+        val layout = makeLayout()
+
+        addText(layout, "PLAYER PROFILE", 26f)
+        addText(layout, "Player: $playerName", 20f)
+        addText(layout, "Level: $level", 18f)
+        addText(layout, "Status: New Player", 16f)
+
+        addButton(layout, "CHANGE PLAYER NAME") {
+            changeName()
         }
 
-        val profile = TextView(this).apply {
-            text = "PLAYER PROFILE"
-            textSize = 26f
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            typeface = Typeface.DEFAULT_BOLD
+        addButton(layout, "BACK HOME") {
+            showHome()
         }
-        layout.addView(profile)
 
-        val details = TextView(this).apply {
-            text = """
-                Welcome, $playerName!
+        setContentView(layout)
+    }
 
-                Player Level: 1
-                Coins: 0
-                Tokens: 0
-                Status: New Player
-            """.trimIndent()
-            textSize = 19f
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-            setPadding(10, 30, 10, 30)
+    private fun changeName() {
+        val input = EditText(this).apply {
+            hint = "Enter new player name"
+            setSingleLine(true)
         }
-        layout.addView(details)
 
-        val lobby = Button(this).apply {
-            text = "OPEN GAME LOBBY"
-            isAllCaps = false
-            setOnClickListener {
-                Toast.makeText(
-                    this@MainActivity,
-                    "Online multiplayer is coming soon!",
-                    Toast.LENGTH_LONG
-                ).show()
+        AlertDialog.Builder(this)
+            .setTitle("Change Player Name")
+            .setView(input)
+            .setPositiveButton("SAVE") { _, _ ->
+                val newName = input.text.toString().trim()
+                if (newName.length >= 3) {
+                    playerName = newName
+                    showProfile()
+                } else {
+                    Toast.makeText(
+                        this,
+                        "Name must have at least 3 characters",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
+            .setNegativeButton("CANCEL", null)
+            .show()
+    }
+
+    private fun showLobby() {
+        val layout = makeLayout()
+
+        addText(layout, "GAME LOBBY", 26f)
+        addText(layout, "Welcome to Nexora Multiplayer Hub", 17f)
+        addText(layout, "Online multiplayer is not connected yet.", 15f)
+
+        addButton(layout, "PRACTICE MODE") {
+            Toast.makeText(
+                this,
+                "Practice mode is coming soon!",
+                Toast.LENGTH_SHORT
+            ).show()
         }
-        layout.addView(lobby)
+
+        addButton(layout, "BACK HOME") {
+            showHome()
+        }
+
+        setContentView(layout)
+    }
+
+    private fun showWallet() {
+        val layout = makeLayout()
+
+        addText(layout, "MY WALLET", 26f)
+        addText(layout, "Coins: $coins", 20f)
+        addText(layout, "Tokens: $tokens", 20f)
+        addText(layout, "Demo wallet only", 14f)
+
+        addButton(layout, "BACK HOME") {
+            showHome()
+        }
+
+        setContentView(layout)
+    }
+
+    private fun showSettings() {
+        val layout = makeLayout()
+
+        addText(layout, "SETTINGS", 26f)
+        addText(layout, "NEXORA 52 V10", 18f)
+        addText(layout, "More settings coming soon.", 15f)
+
+        addButton(layout, "BACK HOME") {
+            showHome()
+        }
 
         setContentView(layout)
     }
